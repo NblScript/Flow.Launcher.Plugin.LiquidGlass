@@ -15,7 +15,9 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        _flowDir = Path.GetFullPath(args[0]);
+        // Run from inside the Flow install so that pack://application:,,,/Themes/Base.xaml
+        // (a loose content file next to Flow.Launcher.exe) resolves like it does in Flow.
+        _flowDir = args.Length > 0 ? Path.GetFullPath(args[0]) : AppContext.BaseDirectory;
         AppDomain.CurrentDomain.AssemblyResolve += (_, e) =>
         {
             var file = Path.Combine(_flowDir, new AssemblyName(e.Name).Name + ".dll");
@@ -37,9 +39,13 @@ internal static class Program
         }
         var app = new Application();
         // Same host resources Flow's App.xaml provides before a theme is merged
+        // Flow 2.1+ uses iNKORE.UI.WPF.Modern, Flow 2.0 used ModernWpf
+        var uiNs = File.Exists(Path.Combine(_flowDir, "iNKORE.UI.WPF.Modern.dll"))
+            ? "http://schemas.inkore.net/lib/ui/wpf/modern"
+            : "http://schemas.modernwpf.com/2019";
         app.Resources = (ResourceDictionary)XamlReader.Parse(@"
 <ResourceDictionary xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
-                    xmlns:ui='http://schemas.inkore.net/lib/ui/wpf/modern'>
+                    xmlns:ui='" + uiNs + @"'>
   <ResourceDictionary.MergedDictionaries>
     <ui:ThemeResources />
     <ui:XamlControlsResources />
@@ -57,7 +63,9 @@ internal static class Program
         foreach (bool dark in new[] { false, true })
         {
             var s = new Settings { Mode = mode };
-            var path = Path.Combine(outDir, ThemeWriter.ThemeFileName + ".xaml");
+            var dir = Path.Combine(outDir, $"{mode}-{(dark ? "dark" : "light")}");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, ThemeWriter.ThemeFileName + ".xaml");
             File.WriteAllText(path, ThemeWriter.Build(s, dark), new System.Text.UTF8Encoding(true));
             failures += Check($"Liquid Glass mode={mode} dark={dark}", path, app);
         }

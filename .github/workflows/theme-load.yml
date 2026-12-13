@@ -25,4 +25,9 @@ jobs:
           Expand-Archive flow.zip -DestinationPath flow
       - name: Load generated theme the way Flow does
         shell: pwsh
-        run: dotnet run --project tests/ThemeLoadTest -c Release -- "flow/FlowLauncher/app-${{ matrix.flow }}"
+        run: |
+          dotnet build tests/ThemeLoadTest -c Release -o test-out
+          $app = "flow/FlowLauncher/app-${{ matrix.flow }}"
+          Copy-Item test-out/ThemeLoadTest.dll, test-out/ThemeLoadTest.exe, test-out/ThemeLoadTest.runtimeconfig.json $app
+          & "$app/ThemeLoadTest.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
