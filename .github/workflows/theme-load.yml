@@ -1,0 +1,28 @@
+name: Theme load test
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  theme-load:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flow: ['2.0.3', '2.1.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Download Flow Launcher ${{ matrix.flow }} (portable)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/Flow-Launcher/Flow.Launcher/releases/download/v${{ matrix.flow }}/Flow-Launcher-Portable.zip" -OutFile flow.zip
+          Expand-Archive flow.zip -DestinationPath flow
+      - name: Load generated theme the way Flow does
+        shell: pwsh
+        run: dotnet run --project tests/ThemeLoadTest -c Release -- "flow/FlowLauncher/app-${{ matrix.flow }}"

@@ -28,7 +28,7 @@ namespace Flow.Launcher.Plugin.LiquidGlass
             return true;
         }
 
-        private static string Build(Settings s, bool dark)
+        internal static string Build(Settings s, bool dark)
         {
             bool system = s.Mode == GlassMode.SystemAcrylic;
             string r = s.CornerRadius.ToString("0.##", CultureInfo.InvariantCulture);

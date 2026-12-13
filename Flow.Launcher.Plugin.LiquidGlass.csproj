@@ -25,6 +25,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- tests/ 下是独立的测试工程，不编进插件 -->
+    <Compile Remove="tests\**" />
+    <None Remove="tests\**" />
+    <Page Remove="tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Shaders\LiquidGlass.hlsl" />
     <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Images\**\*" CopyToOutputDirectory="PreserveNewest" />
