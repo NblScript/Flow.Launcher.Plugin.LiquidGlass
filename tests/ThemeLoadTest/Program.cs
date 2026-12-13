@@ -30,8 +30,13 @@ internal static class Program
     {
         // pack://application:,,,/Themes/Base.xaml lives in Flow.Launcher.dll
         // (ResourceAssembly is already initialised to this exe, so swap the backing field.)
+        var flowAsm = Assembly.LoadFrom(Path.Combine(_flowDir, "Flow.Launcher.dll"));
         typeof(Application).GetField("_resourceAssembly", BindingFlags.NonPublic | BindingFlags.Static)!
-            .SetValue(null, Assembly.LoadFrom(Path.Combine(_flowDir, "Flow.Launcher.dll")));
+            .SetValue(null, flowAsm);
+        // Content-file lookup (AssemblyAssociatedContentFile) goes through BaseUriHelper.ResourceAssembly
+        typeof(UIElement).Assembly.GetType("System.Windows.Navigation.BaseUriHelper")!
+            .GetProperty("ResourceAssembly", BindingFlags.NonPublic | BindingFlags.Static)!
+            .SetValue(null, flowAsm);
         // XAML only maps xmlns URIs of assemblies that are already loaded
         foreach (var dll in Directory.GetFiles(_flowDir, "*.dll"))
         {
