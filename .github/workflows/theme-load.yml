@@ -28,6 +28,7 @@ jobs:
         run: |
           dotnet build tests/ThemeLoadTest -c Release -o test-out
           $app = "flow/FlowLauncher/app-${{ matrix.flow }}"
-          Copy-Item test-out/ThemeLoadTest.dll, test-out/ThemeLoadTest.exe, test-out/ThemeLoadTest.runtimeconfig.json $app
-          & "$app/ThemeLoadTest.exe"
+          # Base.xaml is a loose content file next to Flow.Launcher.exe
+          Copy-Item -Recurse "$app/Themes" test-out/Themes
+          & test-out/ThemeLoadTest.exe $app
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

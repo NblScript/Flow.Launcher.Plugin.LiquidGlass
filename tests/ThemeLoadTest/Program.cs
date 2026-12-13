@@ -15,8 +15,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        // Run from inside the Flow install so that pack://application:,,,/Themes/Base.xaml
-        // (a loose content file next to Flow.Launcher.exe) resolves like it does in Flow.
+        // pack://application:,,,/Themes/Base.xaml is a loose content file next to Flow.Launcher.exe:
+        // copy the install's Themes folder next to this exe before running.
         _flowDir = args.Length > 0 ? Path.GetFullPath(args[0]) : AppContext.BaseDirectory;
         AppDomain.CurrentDomain.AssemblyResolve += (_, e) =>
         {
