@@ -32,3 +32,14 @@ jobs:
           Copy-Item -Recurse "$app/Themes" test-out/Themes
           & test-out/ThemeLoadTest.exe $app
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: TEMP check released v1.0.1 ThemeWriter
+        if: always()
+        shell: pwsh
+        run: |
+          git fetch --depth 1 origin c810058d1caf13a9a7d2e074910246b67937d6d6
+          git show c810058d1caf13a9a7d2e074910246b67937d6d6:ThemeWriter.cs > ThemeWriter.cs
+          (Get-Content ThemeWriter.cs -Raw).Replace('private static string Build(', 'internal static string Build(') | Set-Content ThemeWriter.cs
+          git show c810058d1caf13a9a7d2e074910246b67937d6d6:Settings.cs > Settings.cs
+          dotnet build tests/ThemeLoadTest -c Release -o test-out-old
+          Copy-Item -Recurse "flow/FlowLauncher/app-${{ matrix.flow }}/Themes" test-out-old/Themes
+          & test-out-old/ThemeLoadTest.exe "flow/FlowLauncher/app-${{ matrix.flow }}"
