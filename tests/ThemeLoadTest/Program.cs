@@ -27,7 +27,9 @@ internal static class Program
     private static int Run()
     {
         // pack://application:,,,/Themes/Base.xaml lives in Flow.Launcher.dll
-        Application.ResourceAssembly = Assembly.LoadFrom(Path.Combine(_flowDir, "Flow.Launcher.dll"));
+        // (ResourceAssembly is already initialised to this exe, so swap the backing field.)
+        typeof(Application).GetField("_resourceAssembly", BindingFlags.NonPublic | BindingFlags.Static)!
+            .SetValue(null, Assembly.LoadFrom(Path.Combine(_flowDir, "Flow.Launcher.dll")));
         var app = new Application();
         // Same host resources Flow's App.xaml provides before a theme is merged
         app.Resources = (ResourceDictionary)XamlReader.Parse(@"
