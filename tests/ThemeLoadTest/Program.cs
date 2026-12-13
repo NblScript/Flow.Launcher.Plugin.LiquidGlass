@@ -30,6 +30,11 @@ internal static class Program
         // (ResourceAssembly is already initialised to this exe, so swap the backing field.)
         typeof(Application).GetField("_resourceAssembly", BindingFlags.NonPublic | BindingFlags.Static)!
             .SetValue(null, Assembly.LoadFrom(Path.Combine(_flowDir, "Flow.Launcher.dll")));
+        // XAML only maps xmlns URIs of assemblies that are already loaded
+        foreach (var dll in Directory.GetFiles(_flowDir, "*.dll"))
+        {
+            try { Assembly.LoadFrom(dll); } catch { /* native or unmanaged */ }
+        }
         var app = new Application();
         // Same host resources Flow's App.xaml provides before a theme is merged
         app.Resources = (ResourceDictionary)XamlReader.Parse(@"
